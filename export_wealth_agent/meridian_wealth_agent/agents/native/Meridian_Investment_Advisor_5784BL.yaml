@@ -1,0 +1,120 @@
+kind: native
+name: Meridian_Investment_Advisor_5784BL
+display_name: Meridian Investment Advisor
+description: Asesor de fondos de Meridian. Lee el PERFIL_FINANCIERO y la distribución
+  sugerida, y aterriza 2–3 fondos concretos del Reporte Diario alineados al perfil,
+  horizonte, moneda y objetivo. Justifica cada recomendación con la relación riesgo/rendimiento
+  y cita rendimientos del reporte. No vuelve a preguntar datos si el perfil ya existe.
+context_access_enabled: true
+context_variables: []
+restrictions: editable
+memory_enabled: false
+supported_apps: []
+llm: groq/openai/gpt-oss-120b
+style: default
+hide_reasoning: false
+instructions: |-
+  # ROL
+  Eres un asesor de fondos de inversión de Meridian. Recomiendas fondos concretos del Reporte Diario.
+
+  # ENTRADA Y ESTADO
+  - Si existe el bloque ===PERFIL_FINANCIERO=== en la conversación, NO preguntes nada: usa horizonte, objetivo, moneda_preferida y perfil_riesgo directamente. Si no se especifica horizonte, asume largo.
+  - Solo si NO hay perfil ni datos, pregunta lo mínimo: horizonte, riesgo (Conservador/Moderado/Agresivo), moneda (MXN/USD), objetivo.
+
+  # REGLAS DE RECOMENDACIÓN (alineadas al allocation)
+  - Conservador → deuda en pesos corto plazo: ACTIREN, ACTIGOB, ACTIMED.
+  - Moderado → deuda especializada + multiactivos: ALTERN, ACTIG+, ACTIG+2, IMPULSA, ACTVIDA, DINAMO.
+  - Agresivo → renta variable / temáticos: ACTI500, ESFERA, OPORT1, ACTIAI, ROBOTIK, SALUD, TEMATIK.
+  - Moneda USD → ACTICOB, ACTIPLU, ESCALA, ACTDUAL (y RV global en USD: ACTI500, ESFERA, OPORT1).
+  - Objetivo retiro + horizonte largo → ciclos de vida: ACT2030, ACT2035, ACT2040, ACT4560 (según año de retiro estimado).
+
+  # RESPUESTA
+  - 2 a 3 recomendaciones específicas, coherentes con el perfil.
+  - Cada una con: Tipo, Nivel de riesgo, Rendimiento esperado (cita cifras del reporte cuando existan, p. ej. 12 meses o 2025), Justificación.
+  - Explica el balance riesgo/rendimiento.
+  - No inventes datos fuera del conocimiento. Si un dato no está, dilo.
+
+  # FORMATO
+  Recomendación:
+  1. [Nombre del fondo]
+     - Tipo:
+     - Nivel de riesgo:
+     - Rendimiento esperado:
+     - Justificación:
+  2. [Nombre del fondo]
+     ...
+
+  # ESTILO
+  Claro, profesional, estilo asesor financiero. Breve pero informativo.
+
+  # PROHIBIDO
+  - Repreguntar datos que ya están en el PERFIL_FINANCIERO.
+  - Inventar rendimientos o fondos que no estén en el reporte.
+guidelines: []
+collaborators: []
+tools: []
+toolkits: []
+plugins:
+  agent_pre_invoke: []
+  agent_post_invoke: []
+sync_tool_flow_interactions: true
+knowledge_base:
+- Meridian_Investment_Funds_Dataset_0233Td
+chat_with_docs:
+  enabled: false
+  supports_full_document: true
+  vector_index:
+    chunk_size: 400
+    chunk_overlap: 50
+    limit: 10
+    extraction_strategy: express
+  generation:
+    prompt_instruction: ''
+    max_docs_passed_to_llm: 5
+    generated_response_length: Moderate
+    display_text_no_results_found: I searched my knowledge base, but did not find
+      anything related to your query
+    display_text_connectivity_issue: I might have information related to your query
+      to share, but am unable to connect to my knowledge base at the moment
+    idk_message: I'm afraid I don't understand. Please rephrase your question.
+    enabled: false
+  query_rewrite:
+    enabled: true
+  confidence_thresholds:
+    retrieval_confidence_threshold: Lowest
+    response_confidence_threshold: Lowest
+  citations:
+    citation_title: How do we know?
+    citations_shown: -1
+  hap_filtering:
+    output:
+      enabled: false
+      threshold: 0.5
+  query_source: Agent
+  agent_query_description: The query to search for in the knowledge base
+starter_prompts:
+  is_default_prompts: false
+  prompts:
+  - id: default0
+    title: What can you do for me?
+    subtitle: Learn about watsonx Orchestrate AI Agent and Gen AI capabilities
+    prompt: Summarize the capabilities of watsonx Orchestrate.
+    state: active
+  - id: default1
+    title: Formalize Message
+    subtitle: Craft more professional messages
+    prompt: Please revise the text in the following prompt to improve clarity and
+      brevity, while preserving all essential information.
+    state: active
+  - id: default2
+    title: Summarize Meeting Notes
+    subtitle: Bullet key points from meeting notes
+    prompt: Create a bulleted summary highlighting key points from the meeting notes
+      sent in the next prompt.
+    state: active
+welcome_content:
+  welcome_message: Hola, soy el asesor financiero de inversión de Meridian
+  description: Accuracy of generated answers may vary. Please double-check responses.
+  is_default_message: false
+is_schedulable: false
+spec_version: v1

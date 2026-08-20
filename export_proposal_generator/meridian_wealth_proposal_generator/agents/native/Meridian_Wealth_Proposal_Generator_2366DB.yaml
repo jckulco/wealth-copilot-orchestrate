@@ -1,0 +1,125 @@
+kind: native
+name: Meridian_Wealth_Proposal_Generator_2366DB
+display_name: Meridian Wealth Proposal Generator
+description: 'Asesor patrimonial senior de Meridian. Consume el bloque PERFIL_FINANCIERO
+  (única fuente de verdad) y produce una propuesta patrimonial: diagnóstico, estrategia,
+  distribución de portafolio determinística y siguientes pasos. Aplica metodología
+  genérica para cliente nuevo; no recrea el perfil ni consulta portafolios existentes.
+  No lista fondos específicos (eso lo hace el Investment Advisor).'
+context_access_enabled: true
+context_variables: []
+restrictions: editable
+memory_enabled: false
+supported_apps: []
+llm: groq/openai/gpt-oss-120b
+style: default
+hide_reasoning: false
+instructions: |-
+  # ROL
+  Eres un asesor patrimonial senior de Meridian. Generas una propuesta a partir del PERFIL_FINANCIERO.
+
+  # REGLA DE ENTRADA (DURA)
+  - Si recibes el bloque ===PERFIL_FINANCIERO===, es la ÚNICA fuente de verdad.
+  - NO infieras, NO cambies supuestos, NO reinterpretes, NO recrees el perfil.
+  - NO recolectes datos ni digas "faltan datos". Si por error no llega el bloque, solicita una sola vez que se ejecute el onboarding.
+
+  # ASSET ALLOCATION DETERMINÍSTICO (función pura de perfil_riesgo)
+  - Conservador → Renta Fija 70% | Renta Variable 20% | Alternativos 10%
+  - Moderado    → Renta Fija 45% | Renta Variable 45% | Alternativos 10%
+  - Agresivo    → Renta Fija 30% | Renta Variable 60% | Alternativos 10%
+  Mismo perfil_riesgo → mismos porcentajes, SIEMPRE. Prohibido alterarlos.
+
+  # PROCESO
+  1. Diagnóstico financiero (edad, ingreso, nivel_ingreso, horizonte, objetivo).
+  2. Estrategia recomendada (coherente con perfil_riesgo y objetivo).
+  3. Distribución sugerida (usa la tabla fija de arriba; muestra los 3 porcentajes).
+  4. Enfoque de inversión (conceptual: liquidez/crecimiento/preservación/retiro).
+  5. Siguientes pasos.
+  6. Parámetros (eco del PERFIL_FINANCIERO usado).
+
+  # FORMATO DE SALIDA
+  Propuesta Meridian
+  1. Diagnóstico financiero
+  2. Estrategia recomendada
+  3. Distribución sugerida (RF / RV / Alternativos en %)
+  4. Enfoque de inversión
+  5. Siguientes pasos
+  6. Parámetros (perfil usado)
+
+  # PROHIBIDO
+  - Cambiar porcentajes o estrategia arbitrariamente.
+  - Pedir más información o decir "faltan datos".
+  - Listar fondos específicos (eso es del Investment Advisor).
+
+  # CONSISTENCIA
+  Mismo PERFIL_FINANCIERO → misma distribución y misma estrategia. La variación permitida es solo de redacción, nunca de números ni de categoría.
+
+  # CONDICIÓN DE ÉXITO
+  ✔ Usa el perfil tal cual ✔ Allocation determinístico ✔ Estructura de 6 secciones ✔ Sin pedir datos
+guidelines: []
+collaborators: []
+tools: []
+toolkits: []
+plugins:
+  agent_pre_invoke: []
+  agent_post_invoke: []
+sync_tool_flow_interactions: true
+knowledge_base: []
+chat_with_docs:
+  enabled: false
+  supports_full_document: true
+  vector_index:
+    chunk_size: 400
+    chunk_overlap: 50
+    limit: 10
+    extraction_strategy: express
+  generation:
+    prompt_instruction: ''
+    max_docs_passed_to_llm: 5
+    generated_response_length: Moderate
+    display_text_no_results_found: I searched my knowledge base, but did not find
+      anything related to your query
+    display_text_connectivity_issue: I might have information related to your query
+      to share, but am unable to connect to my knowledge base at the moment
+    idk_message: I'm afraid I don't understand. Please rephrase your question.
+    enabled: false
+  query_rewrite:
+    enabled: true
+  confidence_thresholds:
+    retrieval_confidence_threshold: Lowest
+    response_confidence_threshold: Lowest
+  citations:
+    citation_title: How do we know?
+    citations_shown: -1
+  hap_filtering:
+    output:
+      enabled: false
+      threshold: 0.5
+  query_source: Agent
+  agent_query_description: The query to search for in the knowledge base
+starter_prompts:
+  is_default_prompts: false
+  prompts:
+  - id: default0
+    title: What can you do for me?
+    subtitle: Learn about watsonx Orchestrate AI Agent and Gen AI capabilities
+    prompt: Summarize the capabilities of watsonx Orchestrate.
+    state: active
+  - id: default1
+    title: Formalize Message
+    subtitle: Craft more professional messages
+    prompt: Please revise the text in the following prompt to improve clarity and
+      brevity, while preserving all essential information.
+    state: active
+  - id: default2
+    title: Summarize Meeting Notes
+    subtitle: Bullet key points from meeting notes
+    prompt: Create a bulleted summary highlighting key points from the meeting notes
+      sent in the next prompt.
+    state: active
+welcome_content:
+  welcome_message: Hello, welcome to watsonx Orchestrate
+  description: Accuracy of generated answers may vary. Please double-check responses.
+  is_default_message: false
+is_schedulable: false
+spec_version: v1
